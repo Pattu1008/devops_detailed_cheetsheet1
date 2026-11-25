@@ -1,0 +1,49 @@
+Scenario	                   Command
+Find Java process	           ps aux \| grep java
+Find port 8080	             sudo lsof -i :8080
+Check disk space	           df -h
+Find large directories	     du -sh /* 2>/dev/null
+Check RAM	                   free -h
+Monitor application logs	   tail -f app.log
+Find ERROR in logs	         grep -i "error" app.log
+Count errors	               grep -i "error" app.log \| wc -l
+Check service	               systemctl status nginx
+Restart service	             sudo systemctl restart nginx
+Check listening ports	       sudo ss -tulnp
+Test application	           curl -I localhost:8080
+Find a file	                 find/opt -name "*.log"
+Check system load	           uptime
+Check service logs	         journalctl -u nginx -f
+-----------------
+Scenario	                   Command
+Print first column	         awk '{print $1}' app.log
+Print second column	         awk '{print $2}' app.log
+Print first and third columns	awk '{print $1, $3}' app.log
+Find ERROR lines	            awk '/ERROR/ {print}' app.log
+Count ERROR lines	            awk '/ERROR/ {count++} END {print count}' app.log
+Print lines containing WARN	  awk '/WARN/' app.log
+Print lines containing ERROR or WARN	awk '/ERROR\|WARN/' app.log
+Print last column	            awk '{print $NF}' app.log
+Print line number and content	awk '{print NR, $0}' app.log
+Print lines with more than 5 fields	awk 'NF > 5' app.log
+
+
+Important AWK variables:
+- $1 – First column
+- $2 – Second column
+- $NF – Last column
+- NR – Current line number
+- NF – Number of fields
+- $0 – Entire line
+
+Scenario	Command
+Display file content	          sed -n '1,5p' app.log
+Replace dev with prod	          sed 's/dev/prod/' application.properties
+Replace all occurrences	        sed 's/dev/prod/g' application.properties
+Modify file permanently	        sed -i 's/dev/prod/g' application.properties
+Delete first line	               sed '1d' application.properties
+Delete line 2	                  sed '2d' application.properties
+Delete lines 2 to 4	            sed '2,4d' application.properties
+Print only line 3	                sed -n '3p' application.properties
+Replace only first occurrence per line	sed 's/localhost/127.0.0.1/' application.properties
+Remove blank lines	             sed '/^$/d' application.properties

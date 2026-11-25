@@ -1,0 +1,18 @@
+Ping -- used to check host is rechable or not 
+telnet -- used to check connection establishing between host and port.
+netstat -- used to check actively listening ports.
+curl -- used to send request to server.
+
+telnet -- nc -zv google.com 443
+netstat-- ss -tulnp | grep 8080
+Test application -- curl -I localhost:8080 || curl -I http://<EC2-PUBLIC-IP>:8080
+
+TCP -- is reliable connection oriented,Three-way handshake
+UDP -- No delivery guarantee and Connectionless , No handshake
+
+Why choose UDP over TCP?
+1. Faster communication: UDP does not establish a connection before sending data.
+2. Low latency: No waiting for acknowledgements or retransmissions.
+3. Less overhead: UDP has a smaller header (8 bytes), compared with TCP (minimum 20 bytes).
+4. No retransmission delay: Lost packets are not automatically retransmitted.
+5. Suitable for real-time applications: Useful when receiving the latest data matters more than recovering old data.
