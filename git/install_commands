@@ -1,0 +1,10 @@
+sudo apt update
+sudo apt install git -y
+git --version
+
+Linux OS	Installation command
+Ubuntu / Debian	sudo apt install git -y
+Amazon Linux 2023	sudo dnf install git -y
+Amazon Linux 2	sudo yum install git -y
+RHEL / CentOS	sudo dnf install git -y
+Fedora	sudo dnf install git -y
