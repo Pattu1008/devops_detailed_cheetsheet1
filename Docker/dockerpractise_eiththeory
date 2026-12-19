@@ -361,3 +361,106 @@ docker builder prune	Remove build cache
 docker system prune	General cleanup
 docker system df	Check disk usage
 
+1. Basic syntax
+docker tag SOURCE_IMAGE:TAG TARGET_IMAGE:TAG
+
+
+2. Practical example
+Suppose you have built a Product Service image:
+docker build -t product-service:1.0 .
+
+
+Check the image:
+docker images
+
+
+Now create another tag:
+docker tag product-service:1.0 product-service:2.0
+
+
+Check again:
+docker images
+
+
+You will see:
+REPOSITORY        TAG
+product-service   1.0
+product-service   2.0
+
+
+Important: Both tags point to the same image ID. Docker tag does not rebuild or duplicate the image.
+3. Real-time production example – AWS ECR
+Suppose your AWS ECR repository is:
+123456789012.dkr.ecr.ap-south-1.amazonaws.com/product-service
+
+
+First, tag your local image with the ECR repository name:
+docker tag product-service:1.0 \
+123456789012.dkr.ecr.ap-south-1.amazonaws.com/product-service:1.0
+
+
+Then push it:
+docker push 123456789012.dkr.ecr.ap-south-1.amazonaws.com/product-service:1.0
+
+1. What are we doing?
+Suppose you have already built a Docker image on your EC2 server:
+docker build -t product-service:1.0 .
+
+
+Your local Docker image is:
+product-service:1.0
+
+
+Now you want to upload this image to AWS ECR.
+
+But ECR needs the image to be tagged with its repository address.
+
+That's why we use docker tag.
+2. Understand both sides of the command
+docker tag SOURCE_IMAGE TARGET_IMAGE
+
+
+Source image – Your local image
+product-service:1.0
+
+Image already available on your EC2 server.
+
+Target image – ECR image name
+123456789012.dkr.ecr.ap-south-1.amazonaws.com/product-service:1.0
+
+Same image, now with the AWS ECR repository address.
+
+
+Let's break the ECR address down:
+Part	Meaning
+123456789012	AWS account ID (example)
+dkr.ecr	Amazon Elastic Container Registry
+ap-south-1	AWS Mumbai region
+amazonaws.com	AWS domain
+product-service	ECR repository name
+1.0	Image tag/version
+3. What happens after running this command?
+Before tagging:
+product-service:1.0
+
+
+After tagging:
+product-service:1.0
+
+123456789012.dkr.ecr.ap-south-1.amazonaws.com/product-service:1.0
+
+
+Both names point to the same local image ID.
+
+Important: This command does NOT upload the image to AWS. It only creates another tag locally.
+4. What happens next?
+First, authenticate Docker with ECR:
+aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin 123456789012.dkr.ecr.ap-south-1.amazonaws.com
+
+
+Then push the image:
+docker push 123456789012.dkr.ecr.ap-south-1.amazonaws.com/product-service:1.0
+
+
+Now the image is uploaded to AWS ECR.
+Co
