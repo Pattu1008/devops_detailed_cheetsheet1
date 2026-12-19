@@ -1,3 +1,15 @@
+-mtime +10	Older than 10 days
+-mtime -10	Less than 10 days
+-mmin +10	Older than 10 minutes
+-mmin -10	Less than 10 minutes
+-mmin +120	Older than 2 hours
+Command	Meaning
+-mtime 0	Modified less than 24 hours ago
+-mtime 1	Modified 24–48 hours ago
+-mtime +1	Modified at least 48 hours ago (day buckets)
+-mtime -1	Modified less than 24 hours ago
+
+
 #1).cpu greater than 80.
 
 #! /bin/bash
@@ -99,3 +111,4 @@ tar -czf "$destination/backup.tar.gz" "$source"
 
 echo "Backup completed"
 
+#9).
