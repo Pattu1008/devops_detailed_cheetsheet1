@@ -1,0 +1,42 @@
+Top 40 Linux commands
+#	Command	            Purpose
+1	pwd	                Show current directory
+2	ls -la	            List all files, including hidden
+3	cd	                Change directory
+4	mkdir	            Create directory
+5	touch	            Create file
+6	cat	                Display file content
+7	less	            Read large files
+8	cp	                Copy files
+9	mv	                Move or rename files
+10	rm -rf	            Delete files/directories
+11	find	            Find files and directories
+12	grep	            Search text inside files
+13	tail -f	           Monitor logs continuously
+14	head	           Display first lines
+15	chmod	            Change file permissions
+16	chown	           Change file ownership
+17	ps aux	           List running processes
+18	top	               Monitor CPU and processes
+19	kill	           Terminate process
+20	df -h	           Check disk usage
+21	du -sh	           Check directory size
+22	free -h	           Check memory usage
+23	uptime	           Check system uptime and load
+24	lsof	           List open files and ports
+25	ss -tulnp	       Check listening ports
+26	ping	           Test network connectivity
+27	curl	           Test APIs and URLs
+28	wget	           Download files
+29	ip addr	           Display IP addresses
+30	nslookup	       Check DNS resolution
+31	systemctl	       Manage Linux services
+32	journalctl	       Check system/service logs
+33	crontab -e	       Schedule cron jobs
+34	tar	               Archive and extract files
+35	sort	           Sort output
+36	uniq	           Remove duplicate adjacent lines
+37	awk	               Process text and columns
+38	sed	               Search and modify text
+39	wc -l	           Count lines
+40	history	           View previously executed commands
