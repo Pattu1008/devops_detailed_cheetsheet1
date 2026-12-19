@@ -1,24 +1,11 @@
-git clone
-git status
-git branch
-git switch
-git switch -c
-git fetch
-git pull
-git add
-git commit
-git push
-git merge
-git rebase
-git stash
-git stash pop
-git log
-git diff
-git revert
-git cherry-pick
-git reflog
-git tag
+git clone,git status,git branch,git switch,git checkout -b,git fetch,git pull,git add,git commit,git push,git merge
+,git rebase,git stash,git stash pop,git log,git diff,git revert,git cherry-pick,git reflog,git tag
 
+
+git config --global user.name "Prateek"
+git config --global user.email "your-email@example.com"
+
+git config --list
 1. Remove the existing remote
 git remote remove origin
 
@@ -26,3 +13,119 @@ git remote remove origin
 2. Add your new GitHub repository
 First, create a new empty repository on GitHub and copy its HTTPS URL.
 git remote add origin https://github.com/YOUR-USERNAME/NEW-REPO.git
+
+git remote add origin  URL	Connect remote repository
+git remote set-url origin URL	Change remote URL
+
+# List local and remote branches
+git branch -a
+
+# Delete local branch
+git branch -d feature/login
+
+# Force delete local branch
+git branch -D feature/login
+
+# Delete remote branch
+git push origin --delete feature/login
+
+# Push new branch
+git push -u origin feature/login
+
+# View remote branches
+git branch -r
+
+G. Rebase commands
+# Rebase current branch onto develop
+git rebase develop
+
+# Continue after resolving conflicts
+git rebase --continue
+
+git reset --mixed HEAD~1	Undo last commit, keep changes unstaged
+git reset --hard HEAD~1	Remove last commit and its changes
+git revert COMMIT_ID	Create a new commit that reverses another commit
+git stash	Temporarily save working changes
+git stash list	List saved stashes
+git stash pop	Apply and remove latest stash
+git stash apply	Apply stash but keep it
+git cherry-pick COMMIT_ID	Apply a specific commit
+git reflog	Find previous HEAD positions
+
+DevOps interview tip: Remember these three commands especially:
+- git diff — unstaged changes.
+- git diff --staged — staged changes.
+- git diff --stat — summary of changes.
+We can practise multi-file changes next without committing or pushing anything.
+
+git diff --staged
+
+What is git blame?
+It identifies:
+- Who last modified each line.
+- Which commit introduced that line.
+- When the line was modified.
+Very useful when troubleshooting production issues or investigating code changes.
+
+# Show line-by-line history
+git blame .\git-practice\application.properties
+
+# Show blame for specific lines
+git blame -L 1,3 .\git-practice\application.properties
+
+# Ignore whitespace changes
+git blame -w .\git-practice\application.properties
+
+# Show blame from a specific commit
+git blame 8111424 -- .\git-practice\application.properties
+
+
+1. What are Git Tags?
+Git tags mark a specific commit, usually to identify software releases.
+
+Example:
+Example release history
+1. v1.0.0
+   
+   First production release
+2. v1.1.0
+   
+   New features added
+3. v1.2.0
+   
+   Bug fixes
+4. v2.0.0
+   
+   Major release
+
+   2. Types of Git Tags
+Lightweight tag	               Annotated tag
+Simple reference to a commit	Contains metadata
+No tag message	              Supports message, author and date
+git tag v1.0.0	              git tag -a v1.0.0 -m "Release"
+
+git tag, git tag -n
+
+git tag -a v1.0.0 4265465 -m "Release v1.0.0" -- to a particular commit we do tagging, 
+after commit and push.
+git push origin v1.0.0
+
+Verify the remote tag
+git ls-remote --tags origin v1.0.0
+01a724629e1bdaca52fc1e3b36a3fa10d0721a4b        refs/tags/v1.0.0
+PS C:\Users\Prateek Sangle\Project\microservices-cicd-platform> 
+
+# List tags
+git tag
+
+# List tags with messages
+git tag -n
+
+# Show tag details
+git show v1.0.0
+
+# Push one tag to GitHub
+git push origin v1.0.0
+
+# Download remote tags
+git fetch --tags
