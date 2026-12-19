@@ -1,0 +1,441 @@
+
+# 1. Update local develop
+git switch develop
+git pull origin develop
+
+# 2. Switch to your feature branch
+git switch feature/payment-service
+
+# 3. Rebase feature branch onto latest develop
+git rebase develop
+
+# 4. Resolve conflicts if any
+git add .
+git rebase --continue
+
+# 5. Push updated branch
+git push --force-with-lease origin feature/payment-service
+
+now conflict go allow us to complete merge.
+
+
+
+
+Scenario 1: Both developers modify the same line
+Common conflict
+Suppose two developers work on the same file.
+
+Original application.yaml:
+server:
+  port: 8080
+
+
+Developer A changes it:
+server:
+  port: 8081
+
+
+Developer B changes it:
+server:
+  port: 9090
+
+
+Developer A merges first.
+
+Developer B now tries to merge their branch.
+
+Git cannot decide which port should be used.
+
+Conflict resolution:
+
+Git displays something like:
+<<<<<<< HEAD
+server:
+  port: 8081
+=======
+server:
+  port: 9090
+>>>>>>> feature/developer-b
+
+
+What do these symbols mean?
+- <<<<<<< HEAD – current branch content.
+- ======= – separates the two versions.
+- >>>>>>> feature/developer-b – incoming branch content.
+You discuss with your team and decide the correct port.
+
+For example:
+server:
+  port: 8081
+
+
+Then:
+git add application.yaml
+
+git commit -m "fix: resolve application port merge conflict"
+
+
+Scenario 2: Both developers modify the same file but different lines
+Original file:
+username=admin
+password=admin123
+port=8080
+
+
+Developer A changes:
+username=bankadmin
+
+
+Developer B changes:
+port=9090
+
+
+Git can generally merge these changes automatically because they affect different lines.
+Usually no conflict
+Scenario 3: Both developers create a file with the same name
+Suppose:
+
+Developer A creates:
+config/database.yaml
+
+
+Developer B also creates:
+config/database.yaml
+
+
+But both contain different content.
+
+When branches are merged, Git reports an add/add conflict.
+
+Resolution:
+git status
+
+
+Open the file, compare both versions, retain the correct configuration, and then:
+git add config/database.yaml
+
+git commit -m "fix: resolve database configuration conflict"
+
+
+Scenario 4: One developer deletes a file, another modifies it
+Developer A deletes:
+application.properties
+
+
+Developer B modifies the same file.
+
+When merging, Git reports a modify/delete conflict.
+
+You must discuss whether the file should remain or be deleted.
+
+If keeping the modified file:
+git add application.properties
+git commit -m "fix: retain updated application configuration"
+
+
+If accepting deletion:
+git rm application.properties
+git commit -m "fix: resolve deleted configuration conflict"
+
+
+Scenario 5: Same file renamed differently
+Developer A renames:
+application.yaml → app-config.yaml
+
+
+Developer B renames:
+application.yaml → service-config.yaml
+
+
+Git may report a rename/rename conflict.
+
+You decide the final filename, retain the correct content and stage the resolved files.
+git status
+
+git add -A
+
+git commit -m "fix: resolve configuration file rename conflict"
+
+
+Scenario 6: Conflict during git pull
+You are working on:
+feature/payment
+
+
+Your colleague merges new code into develop.
+
+You execute:
+git pull origin develop
+
+
+Git reports a conflict.
+
+Resolution:
+git status
+
+
+Open the conflicted files and resolve them.
+
+Then:
+git add .
+
+git commit -m "fix: resolve conflicts with develop"
+
+
+If you want to cancel the merge instead:
+git merge --abort
+
+
+Scenario 7: Conflict during rebase
+You execute:
+git rebase develop
+
+
+Git reports a conflict.
+
+Resolve the files and execute:
+git add .
+
+git rebase --continue
+
+
+If you want to cancel:
+git rebase --abort
+
+
+Remember: During rebase, use git rebase --continue, not git commit, to continue the operation.
+Scenario 8: Push rejected because remote has new commits
+You execute:
+git push origin feature/payment
+
+
+Git responds:
+! [rejected] feature/payment -> feature/payment
+Updates were rejected because the remote contains work
+that you do not have locally.
+
+
+This means another developer has pushed changes to the same remote branch.
+
+Solution:
+git fetch origin
+
+git pull --rebase origin feature/payment
+
+git push origin feature/payment
+
+
+If a rebase conflict occurs, resolve it and continue with git rebase --continue.
+Scenario 9: Untracked files prevent switching branches
+You execute:
+git switch develop
+
+
+Git reports that untracked files would be overwritten.
+
+Solution:
+
+If you need those files:
+git stash push -u -m "save untracked work"
+
+git switch develop
+
+
+Later:
+git stash pop
+
+
+Be careful: git stash pop can itself produce conflicts.
+Scenario 10: Binary file conflict
+Two developers modify the same image or binary file, such as:
+logo.png
+application.jar
+
+
+Git generally cannot merge the binary content line by line.
+
+You must choose the correct version from one developer or regenerate the artifact.
+
+For example:
+git checkout --ours logo.png
+
+
+Or:
+git checkout --theirs logo.png
+
+
+Then:
+git add logo.png
+
+git commit -m "fix: resolve logo asset conflict"
+
+
+Here, --ours means the current branch's version and --theirs means the incoming branch's version during a merge.
+Quick merge-conflict reference
+Scenario	                   Conflict type
+Same line modified	           Content conflict
+Both create same file	       Add/add
+One deletes, other modifies	   Modify/delete
+Same file renamed differently  Rename/rename
+Both change binary file	       Binary conflict
+Conflict while pulling	       Merge conflict
+Conflict while rebasing	       Rebase conflict
+Remote has newer commits	   Push rejection, not necessarily a merge conflict
+
+Important: Never blindly select ours or theirs for every conflict. Understand the business logic and confirm the correct version with the developer or reviewer
+
+
+
+A. You committed to the wrong branch.
+
+If the commit is not pushed:
+git log --oneline -3
+
+git reset --soft HEAD~1
+
+git switch correct-branch
+
+git commit -m "feat: add payment API"
+
+
+B. You want only one specific commit from another branch.
+git cherry-pick COMMIT_ID
+
+
+Used when you need a particular bug fix without merging the entire branch.
+
+C. You want to temporarily save unfinished work.
+git stash push -m "work in progress"
+
+git switch develop
+
+git pull origin develop
+
+git switch feature/payment
+
+git stash pop
+
+
+D. You accidentally committed a secret or password.
+
+Don't just delete it in another commit. Revoke or rotate the exposed credential immediately, then follow your company's Git history cleanup and incident-response procedure.
+
+E. You want to see who modified a particular line.
+git blame application.yaml
+
+
+F. You want to compare two branches.
+git diff develop..feature/payment
+
+
+G. You want to create a release tag.
+git tag -a v1.0.0 -m "Release version 1.0.0"
+
+git push origin v1.0.0
+
+
+
+-------------------------------
+
+Practical 1 — Commit on the wrong branch and recover
+commited to wrong branch --
+Step 4 — Remove the commit but keep its changes
+You are still on feature/developer-a.
+
+Run:
+git reset --soft HEAD~1
+
+Removes the latest commit from the current branch.
+Keeps all file changes.
+Keeps those changes staged.
+Does not delete your file.
+
+move to current branch -- list will see the file.
+
+git switch feature/developer-b
+A       git-practice/wrong-branch-demo.txt
+Switched to branch 'feature/developer-b'
+PS C:\Users\Prateek Sangle\Project\microservices-cicd-platform> git status
+On branch feature/developer-b
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+        new file:   git-practice/wrong-branch-demo.txt
+
+PS C:\Users\Prateek Sangle\Project\microservices-cicd-platform> 
+files instaging now commit
+
+Next: Practical 2 — Git Cherry-pick
+We'll use your existing branches:
+- Source: feature/developer-b
+- Destination: feature/developer-a
+
+git switch feature/developer-b
+git log -1 --oneline
+
+git switch feature/developer-a
+git log -1 --oneline
+Test-Path .\git-practice\wrong-branch-demo.txt
+git cherry-pick 3917241
+
+git log -1 --oneline -- check 
+
+3..— Git Stash.
+
+We'll use feature/developer-a. No commits or pushes needed.
+
+ git stash push -u -m "unfinished developer work"
+Saved working directory and index state On feature/developer-a: unfinished developer work
+PS C:\Users\Prateek Sangle\Project\microservices-cicd-platform> git status
+On branch feature/developer-a
+nothing to commit, working tree clean
+PS C:\Users\Prateek Sangle\Project\microservices-cicd-platform> git stash list
+stash@{0}: On feature/developer-a: unfinished developer work
+PS C:\Users\Prateek Sangle\Project\microservices-cicd-platform> 
+
+-u means include untracked files in the stash.
+git stash list
+ git stash pop
+Already up to date.
+On branch feature/developer-a
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        git-practice/stash-demo.txt
+
+git stash list	Lists all saved stashes
+git stash push -u -m "msg"	Saves tracked and untracked changes
+git stash show -p	Displays saved changes
+git stash apply	Restores but keeps stash
+git stash pop	Restores and removes stash if successful
+git stash drop	Deletes one stash
+git stash clear	Deletes all stashes
+
+# 1. Check saved work
+git stash list
+
+# 2. Restore without deleting backup
+git stash apply 'stash@{0}'
+
+# 3. Verify restored changes
+git status
+git diff
+
+# 4. After verification, remove the stash
+git stash drop 'stash@{0}'
+
+Practical 4 — Git Revert, Reset and Reflog.
+1. Understand the difference
+Command	Purpose	Safe for shared branches?
+git revert	Creates a new commit that reverses an earlier commit	Yes, generally
+git reset --soft	Moves HEAD but keeps changes staged	Avoid on shared branches
+git reset --mixed	Moves HEAD and keeps changes unstaged	Avoid on shared branches
+git reset --hard	Moves HEAD and discards tracked changes	Dangerous
+git reflog	Shows previous HEAD positions and helps recover commits	Recovery tool
+
+reset --
+ git show 885bee9 -- shows the Content
+git reset --soft HEAD~1
+file cam ein staging.
+
+
+git diff and blame.
+

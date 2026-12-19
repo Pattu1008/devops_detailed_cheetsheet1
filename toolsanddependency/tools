@@ -1,0 +1,16 @@
+choco install
+
+Tool	         Installation command
+Git	           choco install git -y
+Python	       choco install python -y
+Java 21	       choco install temurin21 -y
+Maven	         choco install maven -y
+Docker Desktop	choco install docker-desktop -y
+kubectl	       choco install kubernetes-cli -y
+Helm	         choco install kubernetes-helm -y
+Terraform	     choco install terraform -y
+Jenkins	       choco install jenkins -y
+Node.js	       choco install nodejs-lts -y
+VS Code	       choco install vscode -y
+AWS CLI	       choco install awscli -y
+7-Zip	         choco install 7zip -y

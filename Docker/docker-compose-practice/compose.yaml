@@ -1,0 +1,19 @@
+services:
+  web:
+    image: nginx:alpine
+    container_name: compose-nginx
+    ports:
+      - "8085:80"
+
+  database:
+    image: postgres:16
+    container_name: compose-postgres
+    environment:
+      POSTGRES_DB: devopsdb
+      POSTGRES_USER: devopsuser
+      POSTGRES_PASSWORD: devopspass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

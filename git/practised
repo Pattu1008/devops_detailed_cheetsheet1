@@ -1,0 +1,41 @@
+Open your GitHub repository: Cicd-end-to-end-platform
+
+Open the Pull requests tab.
+
+Click New pull request.
+
+Set base: develop.
+
+Set compare: feature/product-service.
+
+Create the PR.
+
+git push -u origin develop
+
+git diff	View unstaged tracked changes
+git diff --cached	View staged changes
+
+Why -u?
+
+It establishes upstream tracking between:
+- Local: feature/product-service
+- Remote: origin/feature/product-service
+
+ 1. Update local develop
+git switch develop
+git pull origin develop
+
+# 2. Switch to your feature branch
+git switch feature/payment-service
+
+# 3. Rebase feature branch onto latest develop
+git rebase develop
+
+# 4. Resolve conflicts if any
+git add .
+git rebase --continue
+
+# 5. Push updated branch
+git push --force-with-lease origin feature/payment-service
+
+now conflict go allow us to complete merge.

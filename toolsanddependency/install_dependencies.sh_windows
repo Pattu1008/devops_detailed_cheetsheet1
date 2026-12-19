@@ -1,0 +1,76 @@
+
+
+# Run PowerShell as Administrator
+
+$ErrorActionPreference = "Stop"
+
+Write-Host "================================"
+Write-Host "Installing Windows DevOps Tools"
+Write-Host "================================"
+
+# Check Chocolatey
+if (!(Get-Command choco -ErrorAction SilentlyContinue)) {
+    Write-Host "Chocolatey is not installed."
+    Write-Host "Install it first from https://chocolatey.org/install"
+    exit 1
+}
+
+# Install Git
+choco install git -y
+
+# Install Python
+choco install python -y
+
+# Install Java 21
+choco install temurin21 -y
+
+# Install Maven
+choco install maven -y
+
+# Install Docker Desktop
+choco install docker-desktop -y
+
+# Install Kubernetes CLI
+choco install kubernetes-cli -y
+
+# Install Helm
+choco install kubernetes-helm -y
+
+# Install Terraform
+choco install terraform -y
+
+# Install AWS CLI
+choco install awscli -y
+
+# Install Node.js
+choco install nodejs-lts -y
+
+# Install VS Code
+choco install vscode -y
+
+# Install 7-Zip
+choco install 7zip -y
+
+Write-Host "================================"
+Write-Host "Verifying installations"
+Write-Host "================================"
+
+git --version
+python --version
+java -version
+mvn -version
+docker --version
+kubectl version --client
+helm version
+terraform --version
+aws --version
+node --version
+
+Write-Host "================================"
+Write-Host "Windows installation completed!"
+Write-Host "================================"
+
+--
+Set-ExecutionPolicy Bypass -Scope Process -Force
+.\install_windows.ps1
+--

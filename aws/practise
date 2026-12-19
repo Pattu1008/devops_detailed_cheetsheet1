@@ -1,0 +1,556 @@
+Module 1: AWS Fundamentals and IAM
+[ ] Module 2: VPC and Networking
+[ ] Module 3: EC2
+[ ] Module 4: EBS and EFS
+[ ] Module 5: S3
+[ ] Module 6: Load Balancer and Auto Scaling
+[ ] Module 7: Route 53
+[ ] Module 8: RDS
+[ ] Module 9: ECR and ECS
+[ ] Module 10: EKS
+[ ] Module 11: Monitoring and Security
+[ ] Module 12: Automation and CI/CD
+
+
+
+
+-------------------Start----------
+- IaaS: You manage the operating system and application.
+- PaaS: Provider manages much of the underlying platform.
+- SaaS: You use ready-made software.
+
+Component	Meaning
+Region	Geographical AWS location
+Availability Zone (AZ)	Isolated location within a region
+Edge Location	Location used to deliver content closer to users ,Edge Locations are AWS infrastructure locations used by services such as CloudFront to deliver content closer to users.
+
+aws --version
+aws configure list
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : <not set>                : None             : None
+access_key : ****************VAIL     : shared-credentials-file : 
+secret_key : ****************EOMx     : shared-credentials-file : 
+region     : <not set>                : None             : None
+
+aws sts get-caller-identity
+aws configure set region ap-south-1
+aws configure set output json
+aws configure get region
+aws ec2 describe-regions --output table     
+aws ec2 describe-availability-zones --region ap-south-1 --output table
+
+------------IAM-------
+# List users
+aws iam list-users --output table --no-cli-pager
+
+# List groups
+aws iam list-groups --output table --no-cli-pager
+
+# List roles
+aws iam list-roles --output table --no-cli-pager
+
+# List policies attached to a user
+aws iam list-attached-user-policies --user-name dragon --output table --no-cli-pager
+
+# Get role and trust policy
+aws iam get-role --role-name JenkinsAgentECRRole --output json --no-cli-pager
+
+# List managed policies attached to role
+aws iam list-attached-role-policies --role-name JenkinsAgentECRRole --output table --no-cli-pager
+
+# List inline policies
+aws iam list-role-policies --role-name JenkinsAgentECRRole --output table --no-cli-pager
+
+# List customer-managed policies
+aws iam list-policies --scope Local --output table --no-cli-pager
+
+# List AWS-managed policies
+aws iam list-policies --scope AWS --output table --no-cli-pager
+
+# List groups for a user
+aws iam list-groups-for-user --user-name dragon --output table --no-cli-pager
+
+# Get user details
+aws iam get-user --user-name dragon --output json --no-cli-pager
+
+# Check current identity
+aws sts get-caller-identity
+
+# List policies attached to a group
+aws iam list-attached-group-policies --group-name DevOps-Team --output table --no-cli-pager
+
+# Get a policy's metadata and details
+aws iam get-policy --policy-arn POLICY_ARN --output json --no-cli-pager
+
+# Get the actual policy permissions
+aws iam get-policy-version --policy-arn POLICY_ARN --version-id v1 --output json --no-cli-pager
+
+# Check current AWS identity
+aws sts get-caller-identity
+
+# List all roles with complete details
+aws iam list-roles --output table --no-cli-pager
+
+Concept	          Purpose
+Trust policy	  Who can assume the role?
+Managed policy	  Reusable set of permissions
+Inline policy	  Permissions embedded directly in a role
+Instance profile	Connects an IAM role to an EC2 instance
+
+Concept	Where to find it in AWS Console
+Trust policy --	IAM → Roles → Role → Trust relationships
+Customer-managed policy	 -- IAM → Policies → Customer managed
+AWS-managed policy --	IAM → Policies → AWS managed
+Inline policy	-- IAM → Role → Permissions
+
+sample to remember --
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::my-bucket/*"
+    }
+  ]
+}
+
+# 1. Create an IAM group
+aws iam create-group --group-name DevOps-Team
+
+# 2. Create an IAM user
+aws iam create-user --user-name devops-user1
+
+# 3. Add user to the group
+aws iam add-user-to-group --user-name devops-user1 --group-name DevOps-Team
+
+# 4. Attach AWS-managed policy to group
+aws iam attach-group-policy --group-name DevOps-Team --policy-arn arn:aws:iam::aws:policy/AmazonEC2ReadOnlyAccess
+
+# 5. Verify users
+aws iam list-users --output table --no-cli-pager
+
+# 6. Verify groups
+aws iam list-groups --output table --no-cli-pager
+
+# 7. Verify group membership
+aws iam list-users-in-group --group-name DevOps-Team --output table --no-cli-pager
+
+# 8. Verify policies attached to group
+aws iam list-attached-group-policies --group-name DevOps-Team --output table --no-cli-pager
+Scenario 4: Jenkins in Account A needs Production access in Account B
+
+Solution: Cross-account IAM role with STS AssumeRole.
+
+------------------EC2--------------
+EC2 instance types
+Examples:
+Instance type	vCPU	Memory
+t2.micro	1	1 GiB
+t3.micro	2	1 GiB
+t3.small	2	2 GiB
+t3.medium	2	4 GiB
+t3.large	2	8 GiB
+
+# List all EC2 instances
+aws ec2 describe-instances --output table --no-cli-pager
+
+# Show instance ID, state and type
+aws ec2 describe-instances --query "Reservations[].Instances[].{InstanceId:InstanceId,State:State.Name,Type:InstanceType}" --output table --no-cli-pager
+
+# List available instance types
+aws ec2 describe-instance-types --query "InstanceTypes[].InstanceType" --output table --no-cli-pager
+
+aws ec2 describe-instances --query "Reservations[].Instances[].{ID:InstanceId,State:State.Name,Type:InstanceType,PublicIP:PublicIpAddress,PrivateIP:PrivateIpAddress}" --output table --no-cli-pager  -- with public ip
+
+check ami --
+aws ec2 describe-images `
+  --owners amazon `
+  --filters "Name=name,Values=al2023-ami-2023.*-x86_64" "Name=state,Values=available" `
+  --query "Images[:10].[ImageId,Name,CreationDate]" `
+  --output table `
+  --no-cli-pager
+
+  1. General Purpose – T, M
+
+Balanced CPU, memory and networking.
+
+Examples: t3.micro, t3.medium, m7i.large
+
+2. Compute Optimized – C
+
+Designed for CPU-intensive workloads.
+
+Examples: c7i.large, c7i.xlarge
+
+3. Memory Optimized – R, X
+
+Designed for applications requiring high RAM.
+
+Examples: r7i.large, x2iedn.large
+
+4. Storage Optimized – I, D
+
+Designed for high-speed local storage and intensive disk workloads.
+
+Examples: i4i.large, d3.xlarge
+
+Check the specifications of an instance type: -- aws ec2 describe-instance-types `
+  --instance-types t3.medium `
+  --query "InstanceTypes[].{Type:InstanceType,CPU:VCpuInfo.DefaultVCpus,RAM:MemoryInfo.SizeInMiB}" `
+  --output table `
+  --no-cli-pager
+
+  Check several instance types: -- aws ec2 describe-instance-types `
+  --instance-types t3.micro t3.small t3.medium `
+  --query "InstanceTypes[].{Type:InstanceType,CPU:VCpuInfo.DefaultVCpus,RAM:MemoryInfo.SizeInMiB}" `
+  --output table `
+  --no-cli-pager
+
+  Requirement	          Suitable family
+Small Jenkins practice server	         T
+General application hosting	             M
+CPU-intensive build server	             C
+Memory-intensive Java application       	R
+High-performance local disk workload	
+
+Key pair --
+
+# List existing key pairs
+aws ec2 describe-key-pairs --output table --no-cli-pager
+
+# Display key pair names and IDs
+aws ec2 describe-key-pairs --query "KeyPairs[].{Name:KeyName,ID:KeyPairId,Type:KeyType}" --output table --no-cli-pager I -- good one.
+
+-----------------ec2-------------
+list all instances with status -- aws ec2 describe-instances --query "Reservations[].Instances[].{ID:InstanceId,State:State.Name}" --output table --no-cli-pager
+
+# Start instance
+aws ec2 start-instances --instance-ids INSTANCE_ID
+
+# Stop instance
+aws ec2 stop-instances --instance-ids INSTANCE_ID
+
+# Reboot instance
+aws ec2 reboot-instances --instance-ids INSTANCE_ID
+
+# Terminate instance - permanent deletion!
+aws ec2 terminate-instances --instance-ids INSTANCE_ID
+
+-----------------User data--------------
+#!/bin/bash
+
+# Update packages
+apt-get update -y
+
+# Install Docker
+apt-get install -y docker.io
+
+# Install Git
+apt-get install -y git
+
+# Start Docker
+systemctl enable docker
+systemctl start docker
+
+# Verify installation
+docker --version
+git --version
+
+How to verify User Data execution?
+Connect to the instance using SSH and run:
+# Check Docker
+docker --version
+
+# Check Git
+git --version
+
+# Check Docker service
+sudo systemctl status docker
+
+To inspect the User Data execution log:
+sudo cat /var/log/cloud-init-output.log
+
+
+To inspect the original User Data script:
+sudo cat /var/lib/cloud/instance/user-data.txt
+
+--SG--
+list sg -- aws ec2 describe-instances `
+  --query "Reservations[].Instances[].SecurityGroups[]" `
+  --output table --no-cli-pager
+
+# Inbound rules
+aws ec2 describe-security-groups `
+  --group-ids sg-XXXXXXXX `
+  --query "SecurityGroups[].IpPermissions" `
+  --output json --no-cli-pager
+
+# Outbound rules
+aws ec2 describe-security-groups `
+  --group-ids sg-XXXXXXXX `
+  --query "SecurityGroups[].IpPermissionsEgress" `
+  --output json --no-cli-pager
+
+  troubleshoot sg -- 
+  sudo systemctl status jenkins
+sudo ss -lntp | grep 8080
+
+----------------IP-----------------
+1. Public IP
+A Public IP allows your EC2 instance to communicate over the internet.
+Used to connect to EC2 from your local machine.
+Automatically assigned when enabled during launch.
+Can change when you stop and start an instance.
+
+2. Private IP
+A Private IP is used for communication within private networks, such as your VPC.
+Used for:
+- EC2-to-EC2 communication.
+- Application-to-database communication.
+- Internal services.
+Elastic IP
+Important for DevOps
+An Elastic IP (EIP) is a static public IPv4 address allocated to your AWS account.
+
+Check your EC2 IP addresses using AWS CLI
+aws ec2 describe-instances `
+  --query "Reservations[].Instances[].{ID:InstanceId,State:State.Name,PublicIP:PublicIpAddress,PrivateIP:PrivateIpAddress}" `
+  --output table --no-cli-pager
+Check Elastic IP allocations:
+aws ec2 describe-addresses `
+  --query "Addresses[].{PublicIP:PublicIp,AllocationID:AllocationId,InstanceID:InstanceId,AssociationID:AssociationId}" `
+  --output table --no-cli-pager
+
+Step 1: Allocate an Elastic IP
+1. Open AWS Console → EC2.
+2. In the left navigation, find Network & Security.
+3. Click Elastic IP addresses.
+4. Click Allocate Elastic IP address.
+5. Keep the default settings (Amazon's IPv4 address pool).
+6. Click Allocate.
+
+Step 2: Associate Elastic IP with EC2
+1. Select the newly allocated Elastic IP.
+2. Click Actions → Associate Elastic IP address.
+3. Resource type: Instance.
+4. Select your EC2 instance (devops-practice-server).
+5. Select its private IP address.
+6. Click Associate.
+
+ssh -i ".\devops-key.pem" ubuntu@13.233.XX.XX -- like this will connet public ipv4.
+
+--------------Role-------------
+Open AWS Console → EC2.
+Click Instances.
+Select your Ubuntu instance.
+Click Actions → Security → Modify IAM role.
+Select JenkinsAgentECRRole (if its permissions are appropriate).
+Click Update IAM role.
+
+Show role attached to ec2 -- 
+aws sts get-caller-identity -- like Arn": "arn:aws:iam::409953608113:user/dragon"
+
+Check instance status:
+aws ec2 describe-instance-status `
+  --instance-ids YOUR_INSTANCE_ID `
+  --include-all-instances `
+  --output table --no-cli-pager
+
+Check only the status results:
+aws ec2 describe-instance-status `
+  --instance-ids YOUR_INSTANCE_ID `
+  --query "InstanceStatuses[].{Instance:InstanceId,System:SystemStatus.Status,InstanceCheck:InstanceStatus.Status,EBS:EbsStatus.Status}" `
+  --output table --no-cli-pager
+
+------------Launch Template ----
+Create a Launch Template in AWS Console
+Follow these steps:
+1. Open AWS Console → EC2.
+2. Select Launch Templates under Instances.
+3. Click Create launch template.
+4. Template name: devops-practice-template.
+5. Select Ubuntu AMI.
+6. Instance type: t3.micro.
+7. Select your existing key pair.
+8. Configure the Security Group.
+9. Configure storage.
+10. Click Create launch template.
+
+Launch an EC2 instance using the template
+1. Go to EC2 → Launch Templates.
+2. Select devops-practice-template.
+3. Click Actions → Launch instance from template.
+4. Select the template version.
+5. Review the configuration.
+6. Launch the instance.
+
+Launch Template versions
+This is an important concept.
+
+Suppose you create:
+Version	Configuration
+Version 1	Ubuntu + t3.micro
+Version 2	Ubuntu + t3.small
+Version 3	Ubuntu + t3.medium
+
+one ec2 with diff instance type will change only instance types.
+List Launch Templates -- aws ec2 describe-launch-templates `
+  --output table --no-cli-pager
+
+Get details -- aws ec2 describe-launch-templates `
+  --query "LaunchTemplates[].{Name:LaunchTemplateName,ID:LaunchTemplateId,DefaultVersion:DefaultVersionNumber}" `
+  --output table --no-cli-pager
+
+List versions of a template -- aws ec2 describe-launch-template-versions `
+  --launch-template-name devops-practice-template `
+  --output table --no-cli-pager
+
+----------------EBS-------------
+AWS CLI – List EBS volumes
+Run in PowerShell:
+aws ec2 describe-volumes `
+  --query "Volumes[].{VolumeID:VolumeId,Size:Size,Type:VolumeType,State:State,AZ:AvailabilityZone}" `
+  --output table --no-cli-pager
+
+Q1. Which EBS volume type is commonly recommended for general-purpose workloads?
+
+Answer: gp3.
+
+Q2. Which volume type is suitable for high-performance databases?
+
+Answer: io2, depending on the workload requirements.
+
+Q3. What is the difference between IOPS and throughput?
+- IOPS: Number of input/output operations per second.
+- Throughput: Amount of data transferred per second.
+
+odify EBS Volume.
+2. Step 1 – Modify volume in AWS Console
+1. Open AWS Console → EC2.
+2. Select Elastic Block Store → Volumes.
+3. Select your additional 5 GiB volume.
+4. Click Actions → Modify volume.
+5. Change size from 5 GiB to 10 GiB.
+6. Keep volume type as gp3.
+7. Click Modify and confirm.
+
+AWS CLI – Check volume size
+aws ec2 describe-volumes `
+  --query "Volumes[].{ID:VolumeId,Size:Size,Type:VolumeType,State:State}" `
+  --output table --no-cli-pager
+
+Q1. Can we increase EBS volume size without terminating EC2?
+
+Yes. EBS Elastic Volumes supports increasing volume size while attached, subject to volume and instance requirements.
+
+Q2. Does increasing EBS size automatically expand the Linux filesystem?
+
+No. You must expand the partition if applicable and then the filesystem.
+
+Q3. Can we decrease EBS volume size directly?
+
+No. Create a smaller volume and migrate the data if you need a smaller disk.
+
+----------snapshot---------
+Create an EBS Snapshot – AWS Console
+1. Open AWS Console → EC2.
+2. Go to Elastic Block Store → Volumes.
+3. Select your additional EBS volume.
+4. Click Actions → Create snapshot.
+5. Enter a description, for example:
+Jenkins-data-backup-01
+
+
+6. Add a tag:
+   - Key: Name
+   - Value: Jenkins-EBS-Backup
+   Click Create snapshot.
+
+Restore Snapshot into a New EBS Volume
+Suppose your original volume is damaged.
+
+You can create a new EBS volume from your snapshot.
+1. Open Snapshots.
+2. Select your snapshot.
+3. Click Actions → Create volume from snapshot.
+4. Select the same Availability Zone as your EC2 instance.
+5. Choose gp3.
+6. Create the volume.
+7. Attach the new volume to your EC2 instance.
+8. Mount it and verify the recovered data.
+
+----------EFS-----------
+
+
+
+-------------S3---------
+
+Create and manage buckets
+# List all buckets
+aws s3 ls
+
+# Create bucket in ap-south-1
+aws s3 mb s3://my-devops-bucket-unique-name --region ap-south-1
+
+# Check bucket location
+aws s3api get-bucket-location --bucket my-devops-bucket-unique-name
+
+# Check if bucket exists / access
+aws s3api head-bucket --bucket my-devops-bucket-unique-name
+
+# Remove empty bucket
+aws s3 rb s3://my-devops-bucket-unique-name
+
+Upload files to S3
+# Upload one file
+aws s3 cp .\application.log s3://my-devops-bucket-unique-name/
+
+# Upload with a custom object name
+aws s3 cp .\application.log s3://my-devops-bucket-unique-name/logs/app.log
+
+# Upload a folder
+aws s3 cp .\logs s3://my-devops-bucket-unique-name/logs/ --recursive
+
+# Upload only .log files
+aws s3 cp .\logs s3://my-devops-bucket-unique-name/logs/ --recursive --exclude "*" --include "*.log"
+
+Download files from S3
+# Download one file
+aws s3 cp s3://my-devops-bucket-unique-name/application.log .\application.log
+
+# Download into a folder
+aws s3 cp s3://my-devops-bucket-unique-name/logs/app.log .\downloads\
+
+# Download entire bucket
+aws s3 cp s3://my-devops-bucket-unique-name .\backup\ --recursive
+
+# Download only log files
+aws s3 cp s3://my-devops-bucket-unique-name/logs/ .\logs\ --recursive --exclude "*" --include "*.log"
+
+List and inspect objects
+# List bucket contents
+aws s3 ls s3://my-devops-bucket-unique-name/
+
+# List recursively
+aws s3 ls s3://my-devops-bucket-unique-name/ --recursive
+
+# Show total object count and size
+aws s3 ls s3://my-devops-bucket-unique-name/ --recursive --summarize
+
+# List a specific folder/prefix
+aws s3 ls s3://my-devops-bucket-unique-name/logs/
+
+Task	Command
+List buckets	aws s3 ls
+Create bucket	aws s3 mb
+Upload	aws s3 cp
+Download	aws s3 cp
+Copy	aws s3 cp
+Move	aws s3 mv
+Delete	aws s3 rm
+Sync	aws s3 sync
+Bucket details	aws s3api get-bucket-location
+Versioning	aws s3api get-bucket-versioning
+Encryption	aws s3api get-bucket-encryption
+Object details	aws s3api head-object

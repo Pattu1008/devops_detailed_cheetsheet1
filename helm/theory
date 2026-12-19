@@ -1,0 +1,198 @@
+helm version
+
+helm create microservices1
+
+it will create structure.
+
+The important files:
+File	    Purpose
+Chart.yaml	Chart name and version
+values.yaml	Configurable values like image, replicas and ports
+templates/	Kubernetes YAML templates
+validate -- 
+Step 2: Validate the template
+Run these commands from your project root:
+helm lint .\microservices1
+
+
+helm template microservices1 .\microservices1
+
+
+How we deploy using Helm
+helm install microservices ./helm/microservices \
+  --namespace microservices \
+  --create-namespace
+
+
+To check the deployment:
+helm list -n microservices
+kubectl get pods -n microservices
+kubectl get services -n microservices
+
+
+When we change the application or configuration:
+helm upgrade microservices ./helm/microservices \
+  -n microservices
+
+
+To roll back:
+helm rollback microservices 1 -n microservices
+
+
+4. Important Helm commands
+Command	                         Purpose
+helm create mychart	             Create chart
+helm lint ./mychart	             Validate chart
+helm template myapp ./mychart	Render YAML locally
+helm install myapp ./mychart	Install chart
+helm upgrade myapp ./mychart	Upgrade release
+helm list -A	                List releases
+helm history myapp	            Release history
+helm rollback myapp 1	        Roll back to revision 1
+
+
+Chart.yaml	              charts/
+File	                  Directory
+Contains chart metadata	  Contains dependent charts
+Defines dependencies	  Stores downloaded dependencies
+Required for a chart	  Optional
+
+Chart.yaml = Information about your Helm chart.
+charts/ = Other Helm charts your application depends on.
+
+
+1. Chart.yaml
+Chart.yaml is the metadata file of a Helm chart.
+
+It tells Helm information about your application chart, such as:
+- Chart name
+- Chart version
+- Application version
+- Chart description
+- Dependencies
+Example:
+apiVersion: v2
+name: product-service
+description: Helm chart for Product Microservice
+type: application
+version: 1.0.0
+appVersion: "1.0"
+
+
+Explanation of each field:
+Field	Meaning
+apiVersion	Helm chart format version
+name	Chart name
+description	What the chart does
+type	application or library
+version	Helm chart version
+appVersion	Version of the application being deployed
+
+Important difference:
+- version: 1.0.0 → Version of the Helm chart.
+- appVersion: "1.0" → Version of your application.
+For example, you update your Kubernetes Deployment configuration but keep the same application image. You can increase the chart version without changing the app version.
+2. charts/ directory
+The charts/ directory stores dependent Helm charts (subcharts) required by your main chart.
+
+Imagine your application has three components:
+Main Helm Chart
+banking-application
+
+Subchart 1
+postgresql
+
+
+Subchart 2
+redis
+
+
+
+Both are dependencies of the main chart.
+
+For example, your banking application needs:
+- Product service
+- PostgreSQL database
+- Redis cache
+You can use PostgreSQL and Redis as dependent Helm charts.
+
+How do we define dependencies?
+
+Inside Chart.yaml:
+apiVersion: v2
+name: banking-application
+version: 1.0.0
+
+dependencies:
+  - name: postgresql
+    version: "16.7.0"
+    repository: "https://charts.bitnami.com/bitnami"
+
+  - name: redis
+    version: "21.2.0"
+    repository: "https://charts.bitnami.com/bitnami"
+
+
+Then download the dependencies:
+helm dependency update
+
+
+This downloads the dependent charts into the charts/ directory.
+
+Check:
+ls charts/
+
+
+You may see:
+charts/
+├── postgresql-16.7.0.tgz
+└── redis-21.2.0.tgz
+
+
+Note: The versions above illustrate the dependency format; check repository availability before using them.
+
+
+
+
+1. Chart version – version
+This represents the version of your Helm chart, not your Docker image.
+version: 1.0.0
+
+
+Suppose you make these changes:
+Change	New chart version
+Initial chart	1.0.0
+Small template/configuration fix	1.0.1
+Add a new feature or configuration	1.1.0
+Major chart changes	2.0.0
+
+This follows Semantic Versioning:
+
+MAJOR.MINOR.PATCH
+- MAJOR: Breaking changes.
+- MINOR: New backward-compatible functionality.
+- PATCH: Bug fixes and small corrections.
+2. Application version – appVersion
+This represents the version of your actual application.
+
+For example, your Docker images:
+product-service:1.0
+product-service:1.1
+product-service:1.2
+product-service:2.0
+
+
+Whenever developers release a new application version, you update appVersion to reflect it.
+
+Example:
+apiVersion: v2
+name: product-service
+description: Helm chart for Product Microservice
+type: application
+version: 1.0.1
+appVersion: "1.1"
+
+
+Here:
+- Helm chart version = 1.0.1
+- Application version = 1.1

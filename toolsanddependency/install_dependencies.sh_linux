@@ -1,0 +1,66 @@
+
+#!/bin/bash
+
+set -e
+
+echo "=================================="
+echo " Installing DevOps Dependencies"
+echo "=================================="
+
+# Update packages
+echo "Updating system..."
+sudo dnf update -y
+
+# Install basic dependencies
+echo "Installing basic utilities..."
+sudo dnf install -y curl wget unzip git tar gzip jq
+
+# Install Java 21
+echo "Installing Java 21..."
+sudo dnf install -y java-21-amazon-corretto-devel
+
+# Install Maven
+echo "Installing Maven..."
+sudo dnf install -y maven
+
+# Install Git
+echo "Installing Git..."
+sudo dnf install -y git
+
+# Install kubectl
+echo "Installing kubectl..."
+KUBECTL_VERSION=$(curl -L -s https://dl.k8s.io/release/stable.txt)
+
+curl -LO "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+
+chmod +x kubectl
+sudo mv kubectl /usr/local/bin/kubectl
+
+# Install Helm
+echo "Installing Helm..."
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+
+# Verify installations
+echo "=================================="
+echo " Verifying Dependencies"
+echo "=================================="
+
+java -version
+mvn -version
+git --version
+kubectl version --client
+helm version
+
+echo "=================================="
+echo " All Dependencies Installed!"
+echo "=================================="
+
+chmod +x install_dependencies.sh
+
+./install_dependencies.sh
+
+java -version
+mvn -version
+git --version
+kubectl version --client
+helm version

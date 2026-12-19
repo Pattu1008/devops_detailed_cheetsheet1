@@ -1,0 +1,44 @@
+Create Pull Request
+Go to GitHub:
+1. Open your repository.
+2. Select Pull requests.
+3. Click New Pull Request.
+4. Source: feature/payment-api.
+5. Target: develop.
+6. Add description and reviewers.
+7. Create Pull Request.
+
+
+PR: Deploy Product Service using Helm
+
+Source branch: feature/helm-deployment
+
+Target branch: develop
+
+Changes
+
+Created Helm chart for product-service.
+
+Added Deployment and Service templates.
+
+Configured Docker image repository and tag in values.yaml.
+
+Configured replica count and resource requests/limits.
+
+Testing
+
+Helm lint completed successfully.
+
+Helm template rendering verified.
+
+Deployment tested on EKS.
+
+Kubernetes Pods verified successfully.
+
+Purpose
+
+Automate the Product Service deployment using Helm through the Jenkins CI/CD pipeline.
+
+Review required
+
+Please review the Helm templates and deployment configuration.

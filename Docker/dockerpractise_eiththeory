@@ -1,0 +1,363 @@
+Component	Purpose
+Docker Client	Accepts commands such as docker run
+Docker Daemon	Manages images, containers and networks
+Docker Image	Template used to create containers
+Docker Container	Running instance of an image
+
+docker --version
+decker version
+
+This checks both Docker Client and Server.
+docker info
+
+Operation	Command
+Create container	docker create
+Start	docker start
+Stop	docker stop
+Restart	docker restart
+Pause	docker pause
+Unpause	docker unpause
+Remove	docker rm
+
+docker start lifecycle-demo
+docker stop lifecycle-demo
+
+detached mode --
+docker run -d --name run-demo nginx:alpine
+- docker run: Creates and starts a container.
+- -d: Runs in the background.
+- --name: Assigns a container name.
+- nginx:alpine: Image.
+
+Run a container in interactive mode
+docker run -it --name interactive-demo alpine sh
+
+-d	     Detached mode
+-it	     Interactive terminal
+--rm	Automatically remove after exit
+--name	Container name
+-p	    Port mapping
+-e	    Environment variable
+-v	    Volume mount
+--restart	Restart policy
+--memory	Memory limit
+--cpus	CPU limit
+
+Fixed port mapping using -p
+Run:
+docker run -d --name port-demo -p 8088:80 nginx:alpine
+Meaning:
+Host machine port 8088 → Container port 80
+
+env -------
+docker run --rm --name env-demo `
+  -e APP_ENV=development `
+  -e APP_VERSION=1.0 `
+  alpine printenv APP_ENV APP_VERSION
+
+1. Memory limit (--memory)
+Run:
+docker run -d --name resource-demo `
+  --memory=256m `
+  alpine sleep 3600
+
+
+This limits the container to approximately 256 MB of memory.
+2. CPU limit (--cpus)
+For example:
+docker update --cpus=0.5 resource-demo
+
+
+This limits the container to half of one CPU core's processing capacity.
+3. Verify resource limits
+Check memory:
+docker inspect --format '{{.HostConfig.Memory}}' resource-demo
+
+
+Expected:
+268435456
+
+
+That's 256 MB expressed in bytes.
+
+Check CPU:
+docker inspect --format '{{.HostConfig.NanoCpus}}' resource-demo
+
+
+Expected:
+500000000
+
+
+That's 0.5 CPU.
+4. Monitor resource usage
+docker stats resource-demo
+
+docker ps → running containers
+docker ps -a → all containers
+docker ps -q → container IDs only
+docker ps -s → container sizes
+
+docker images
+docker images -a
+docker images --digests -- This displays images along with their repository digest, when available.
+Command	Purpose
+docker image inspect nginx:alpine	Inspect image details
+docker history nginx:alpine	Inspect image layers and build history
+
+docker image history --no-trunc python-flask-app:72
+
+
+Why?
+- --no-trunc displays the complete commands.
+- You can inspect the original Docker build instructions.
+- This helps troubleshoot unexpected image layers and understand how an image was constructed.
+
+docker tag -- 
+docker tag python-flask-app:72 python-flask-app:1.0.1
+PS C:\Users\Prateek Sangle\Project\microservices-cicd-platform> docker images python-flask-app:1.0.
+python-flask-app:1.0.1   552822aa82e5        207MB         49.7MB       
+
+A digest is a unique cryptographic identifier for an image manifest.
+
+Example:
+sha256:552822aa82e5b6...
+
+1. Build an image
+docker build -t python-flask-app:1.0.2 .
+
+
+At this stage, Docker gives the image a local image ID.
+2. Tag it for Docker Hub
+For example, if your Docker Hub username is myusername:
+docker tag python-flask-app:1.0.2 myusername/python-flask-app:1.0.2
+3. Login and push
+docker login
+Then:
+docker push myusername/python-flask-app:1.0.2
+
+digest id generates --
+4. Retrieve the digest
+You can inspect the pushed image with:
+docker image inspect myusername/python-flask-app:1.0.2 --format '{{json .RepoDigests}}'
+
+5. Use digest in Kubernetes
+Instead of:
+image: myusername/python-flask-app:1.0.2
+
+
+Use:
+image: myusername/python-flask-app@sha256:YOUR_ACTUAL_DIGEST
+
+Roll back to a previous image version
+docker run -d --name flask-rollback-test -p 5005:5000 python-flask-app:1.0.0
+
+
+What this does:
+- -d: Runs in the background.
+- --name: Gives the test container a unique name.
+- -p 5005:5000: Maps your computer's port 5005 to the container's port 5000.
+- python-flask-app:1.0.0: Runs the previous image version.
+
+restart policies 
+
+Step 1 — Understand restart policies
+Policy	Behaviour
+no	Never automatically restart
+on-failure	Restart if the container exits with an error
+always	Always restart when it stops
+unless-stopped	Restart unless you manually stopped it
+
+docker update --restart unless-stopped flask-rollback-test
+Verify:
+docker inspect -f "{{.HostConfig.RestartPolicy.Name}}" flask-rollback-test
+Expected output:
+unless-stopped
+
+docker stats --no-stream flask-rollback-test
+
+Docker container logs and troubleshooting ----------------
+
+Step 1 — View container logs
+Run:
+docker logs flask-rollback-test
+
+
+Step 2 — Follow logs in real time
+docker logs -f flask-rollback-test
+
+
+Press Ctrl + C to stop following logs. This does not stop the container.
+Step 3 — Show only the latest 50 lines
+docker logs --tail 50 flask-rollback-test
+
+
+Step 4 — Show timestamps
+docker logs -t flask-rollback-test
+
+List Docker networks-------------------
+
+docker network ls
+
+
+You'll typically see networks such as:
+Network	Purpose
+bridge	Default network for standalone containers
+host	Shares the host network (Linux; Docker Desktop has limitations)
+none	Disables container networking
+
+Step 2 — Inspect the bridge network
+docker network inspect bridge
+
+
+Look for:
+- Subnet — network IP range.
+- Gateway — gateway IP.
+- Containers — containers connected to this network.
+--------------Volumes--------------
+
+docker volume ls
+docker volume create docker-practice-volume
+create  a container --
+docker run -it --name volume-test -v docker-practice-volume:/data alpine sh
+Step 4 — Delete the container
+Run:
+docker rm volume-test
+This deletes the container, not the volume.
+Step 5 — Create a new container using the same volume
+docker run -it --name volume-test-2 -v docker-practice-volume:/data alpine sh
+Inside the new container, run:
+cat /data/test.txt
+Expected output:
+Docker volume persistence test
+
+----------Docker compose --
+docker compose version
+docker compose ls
+Command	                          Purpose
+docker compose up -d	          Start services
+docker compose down	              Stop and remove containers/network
+docker compose ps	              List Compose containers
+docker compose logs -f	          Follow service logs
+docker compose restart	          Restart services
+docker compose pull	Pull           updated images
+docker compose build	           Build images
+docker compose config	         Validate Compose YAML
+
+docker compose exec database psql -U devopsuser -d devopsdb
+ SELECT current_database();
+SELECT current_user;
+
+docker run -d --name CONTAINER_NAME -p HOST_PORT:CONTAINER_PORT IMAGE_NAME
+
+RUN
+Image build time
+
+Installs dependencies and executes build commands.
+
+RUN pip install flask
+
+
+CMD
+Container startup time
+
+Provides the default startup command or arguments.
+
+CMD ["python", "app.py"]
+
+
+ENTRYPOINT
+Container startup time
+
+Defines the main executable for the container.
+
+ENTRYPOINT ["python", "app.py"]
+----------------------
+user --
+USER specifies which user should execute subsequent instructions and the container's runtime process by default.
+
+It is mainly used for security.
+
+By default, many Linux-based Docker images run as root.
+
+Running applications as root can create unnecessary security risks.
+
+docker run -p HOST_PORT:CONTAINER_PORT
+
+docker network create banking-network
+docker run -d --name product-service --network banking-network nginx
+docker run -d --name order-service --network banking-network nginx
+docker exec order-service curl http://product-service
+
+
+Remove stopped containers
+docker container prune
+
+
+Removes all stopped containers.
+2. Remove unused images
+docker image prune
+
+
+Removes dangling images (untagged images not referenced by containers).
+
+To remove all images not used by existing containers:
+docker image prune -a
+
+
+3. Remove unused networks
+docker network prune
+
+
+Removes networks that aren't used by any containers.
+4. Remove unused volumes
+docker volume prune
+
+
+Removes unused anonymous volumes by default.
+
+To include unused named volumes too:
+docker volume prune -a
+
+
+Be careful
+ Unused volumes may contain important database data. Check before deleting them.
+5. Remove unused build cache
+docker builder prune
+
+
+Removes unused build cache.
+6. Clean up everything
+docker system prune
+
+
+Removes:
+- Stopped containers
+- Unused networks
+- Dangling images
+- Unused build cache
+To remove all unused images too:
+docker system prune -a
+
+
+To include unused volumes:
+docker system prune -a --volumes
+
+
+Never run the last command blindly on a production server. It can delete data stored in unused volumes.
+7. Check Docker disk usage
+Before cleanup:
+docker system df
+
+
+Detailed output:
+docker system df -v
+
+Command	Purpose
+docker container prune	Remove stopped containers
+docker image prune -a	Remove unused images
+docker network prune	Remove unused networks
+docker volume prune	Remove unused volumes
+docker builder prune	Remove build cache
+docker system prune	General cleanup
+docker system df	Check disk usage
+

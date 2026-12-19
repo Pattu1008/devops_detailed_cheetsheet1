@@ -1,0 +1,9 @@
+to test the images in the ec2 server --apt install mvn
+ >update the apt
+ >install the docker inside the server
+ >clone the source code into docker workspace
+ >then build the images using command "docker build -t <image name> ."
+ >check the image "docker image <image name>"
+ >then run the container using the command "docker run -d --name <container name> -p <port> <image name & version as mentioned in image build>"
+ >"docker ps -a"
+ >test the response using "sudo curl -i http://localhost:18083/actuator/health"

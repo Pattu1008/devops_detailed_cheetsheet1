@@ -1,0 +1,29 @@
+Phase 1 – Jenkins CI
+Now
+- Pipeline
+- Git
+- GitHub
+- Credentials Binding
+- JUnit
+- JaCoCo
+- SSH Build Agents
+- Workspace Cleanup
+- Pipeline Stage View
+-Blue ocean
+code coverage
+SonarQube plugin
+ 
+  Phase 2 – Code quality and security
+- SonarQube Scanner
+- OWASP Dependency-Check
+- Warnings Next Generation
+ 
+  Phase 3 – Docker and AWS
+- Docker Pipeline
+- Amazon EC2
+- AWS Credentials
+ 
+  Phase 4 – Kubernetes deployment
+- Kubernetes
+- Kubernetes CLI
+- SSH Agent (if needed)

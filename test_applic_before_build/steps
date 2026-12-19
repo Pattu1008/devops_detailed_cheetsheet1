@@ -1,0 +1,102 @@
+"Each microservice is independently developed, built, deployed and scaled. Therefore, we create separate Docker images for each service using its own Dockerfile. This allows independent releases and scaling without rebuilding the entire application."
+
+
+- app.py — application code.
+- requirements.txt — Python dependencies.
+- tests/test_app.py — automated tests.
+
+requirement --
+java -version
+mvn -version
+ mvn -version
+git --version
+
+git init git status,.gitignore,git --version,
+git commit -m "Initial commit: Add Product and Order microservices"
+git remote remove origin
+
+We are doing mvn clean verify for one main reason:
+
+To make sure both Java microservices are working correctly before we package them into Docker images and deploy them to AWS.
+
+**C. Verify both Maven builds and tests**
+```
+
+cd services\\\\product-service
+
+mvn clean verify
+
+```
+
+Then:
+```
+
+cd ..\\\\order-service
+
+mvn clean verify will do this
+
+```
+
+No.	What to verify	Why
+1	Maven BUILD SUCCESS	Build completed
+2	JUnit test results	Unit tests passed
+3	Test failures and errors	No failed tests
+4	JAR file generated	Application is packaged
+5	JaCoCo report	Code coverage generated
+6	Coverage percentage	Understand tested code
+7	Application startup	Spring Boot runs
+8	REST API response	Endpoints work
+9	Actuator health	Application health is UP
+
+Check 2 – JUnit test results
+Get-Content target\surefire-reports\*.txt // cat target\surefire-reports\*.txt
+
+Check 3 – JAR file
+Get-ChildItem target\*.jar
+
+heck 4 – JaCoCo report --- JaCoCo measures how much of your application code is executed when JUnit tests run.
+Test-Path target\site\jacoco\index.html
+
+Check 4 – JaCoCo report
+Test-Path target\site\jacoco\index.html
+
+
+Expected:
+True
+
+
+Open the report:
+Start-Process target\site\jacoco\index.html
+
+
+Check:
+- Instruction coverage
+- Branch coverage
+- Line coverage
+- Method coverage
+Check 5 – Coverage percentage from CSV
+Import-Csv target\site\jacoco\jacoco.csv |
+Select-Object GROUP, PACKAGE, CLASS, LINE_MISSED, LINE_COVERED
+
+
+This shows which classes have been covered by tests.
+
+Check 6 – Application startup
+mvn spring-boot:run
+
+
+In another terminal:
+Invoke-RestMethod http://localhost:8080/actuator/health/// curl.exe -i http://localhost:18083/actuator/health
+
+
+grep -rnE '@GetMapping|@PostMapping|@PutMapping|@DeleteMapping|@RequestMapping' src/main/java
+
+Maven lifecycle
+Maven phases run in sequence:
+1. compile – Compile application code.
+2. test – Compile and execute JUnit tests.
+3. package – Generate the executable JAR.
+4. verify – Run all previous phases and additional verification tasks.
+Install Jenkins Coverage plugin
+This plugin allows Jenkins to read JaCoCo XML reports and display coverage metrics.
+

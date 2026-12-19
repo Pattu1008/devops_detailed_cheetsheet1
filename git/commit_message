@@ -1,0 +1,75 @@
+What commit message should we write?
+This is exactly what you asked about: while committing, what sentence should we provide?
+
+We use commit messages to explain what changed and why.
+
+A popular convention is:
+
+type: short description
+Common commit message types
+Type	                      When to use
+feat	                      New feature
+fix	                          Bug fix
+docs	                      Documentation changes
+refactor	                  Code restructuring
+test	                      Adding or updating tests
+chore	                      Maintenance tasks
+build	                      Build system changes
+ci	                          Jenkins/GitHub Actions pipeline changes
+perf	                      Performance improvements
+revert	                      Reversing a previous commit
+
+Real-time commit message examples
+Application development
+git commit -m "feat: add user login functionality"
+git commit -m "feat: add payment gateway integration"
+git commit -m "fix: resolve transaction timeout issue"
+git commit -m "fix: correct database connection error"
+git commit -m "refactor: optimize payment service logic"
+
+
+
+DevOps and CI/CD
+git commit -m "ci: add Jenkins pipeline"
+git commit -m "ci: integrate SonarQube analysis"
+git commit -m "build: add Dockerfile for product service"
+git commit -m "ci: configure Trivy image scanning"
+git commit -m "ci: integrate ECR image push"
+git commit -m "feat: add Helm deployment charts"
+git commit -m "fix: update Kubernetes resource limits"
+git commit -m "chore: update Terraform configuration"
+
+
+
+Kubernetes and monitoring
+git commit -m "feat: add Kubernetes deployment manifests"
+git commit -m "feat: configure HPA for product service"
+git commit -m "feat: add Prometheus monitoring"
+git commit -m "feat: configure Grafana dashboards"
+git commit -m "fix: resolve pod crashloop issue"
+
+
+
+Conflict resolution and maintenance
+git commit -m "fix: resolve merge conflicts in deployment yaml"
+git commit -m "fix: resolve conflicts with develop branch"
+git commit -m "chore: update application dependencies"
+git commit -m "docs: update deployment instructions"
+
+
+
+What should we NOT write?
+Avoid unclear messages:
+git commit -m "changes"
+git commit -m "update"
+git commit -m "final"
+git commit -m "latest code"
+git commit -m "test"
+
+
+Instead, describe the actual change:
+git commit -m "fix: correct EKS deployment image tag"
+
+-----------------used--------------------------------
+
+git commit -m "docs(product-service): add service documentation"

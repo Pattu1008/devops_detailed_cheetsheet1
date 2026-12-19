@@ -1,0 +1,51 @@
+// 2. Build and Test Order Service
+        stage('Build & Verify Order Service') {
+            steps {
+                dir('services/order-service') {
+                    sh 'mvn clean verify'
+                }
+            }
+        }
+
+        // 3. Build and Test Product Service
+        stage('Build and Verify Product Service') {
+            steps {
+                dir('services/product-service') {
+                    sh 'mvn clean verify'
+                }
+            }
+        }
+
+post {
+
+        always {
+            echo 'Publishing test results...'
+
+            junit(
+                testResults: 'services/*/target/surefire-reports/TEST-*.xml',
+                allowEmptyResults: true
+            )
+
+            echo 'Publishing code coverage...'
+
+            recordCoverage(
+                tools: [
+                    [
+                        parser: 'JACOCO',
+                        pattern: 'services/order-service/target/site/jacoco/jacoco.xml'
+                    ],
+                    [
+                        parser: 'JACOCO',
+                        pattern: 'services/product-service/target/site/jacoco/jacoco.xml'
+                    ]
+                ],
+                enabledForFailure: true
+            )
+
+            archiveArtifacts(
+                artifacts: 'services/*/target/*.jar,services/*/target/site/jacoco/**',
+                allowEmptyArchive: true
+            )
+        }
+
+       

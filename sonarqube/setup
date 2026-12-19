@@ -1,0 +1,133 @@
+SonarQube setup --
+sudo apt update
+apt install docker.io -y
+ docker run -d -p 9000:9000 sonarqube:lts
+docker ps
+publicipv4:9000
+admin admin
+
+-----------------
+without docker
+
+sudo apt update
+sudo apt upgrade -y
+
+sudo apt install -y wget unzip curl
+
+sudo apt install -y openjdk-21-jdk
+
+sudo useradd --system --no-create-home --shell /bin/bash sonar
+
+cd /tmp
+
+# Download the SonarQube ZIP package
+# Use the Linux ZIP download from the official download page:
+# https://www.sonarsource.com/products/sonarqube/downloads/
+
+# After downloading:
+sudo unzip sonarqube-*.zip -d /opt/
+
+# Rename extracted directory
+sudo mv /opt/sonarqube-* /opt/sonarqube
+
+# Give ownership to sonar user
+sudo chown -R sonar:sonar /opt/sonarqube
+
+6. Configure Linux kernel settings
+SonarQube uses Elasticsearch internally. Configure these settings:
+sudo sysctl -w vm.max_map_count=524288
+sudo sysctl -w fs.file-max=131072
+
+
+Make the settings permanent:
+sudo nano /etc/sysctl.conf
+
+
+Add:
+vm.max_map_count=524288
+fs.file-max=131072
+
+
+Save and apply:
+sudo sysctl -p
+
+
+7. Start SonarQube
+Run:
+sudo -u sonar /opt/sonarqube/bin/linux-x86-64/sonar.sh start
+
+
+Check status:
+sudo -u sonar /opt/sonarqube/bin/linux-x86-64/sonar.sh status
+
+
+Check logs:
+sudo tail -f /opt/sonarqube/logs/sonar.log
+
+
+Wait until SonarQube becomes operational.
+8. Configure SonarQube as a systemd service
+This is important because SonarQube will start automatically when your EC2 instance reboots.
+sudo nano /etc/systemd/system/sonarqube.service
+
+
+Add:
+[Unit]
+Description=SonarQube Service
+After=network.target
+
+[Service]
+Type=forking
+User=sonar
+Group=sonar
+ExecStart=/opt/sonarqube/bin/linux-x86-64/sonar.sh start
+ExecStop=/opt/sonarqube/bin/linux-x86-64/sonar.sh stop
+Restart=on-failure
+LimitNOFILE=131072
+LimitNPROC=8192
+
+[Install]
+WantedBy=multi-user.target
+
+
+Save and execute:
+sudo systemctl daemon-reload
+
+sudo systemctl enable sonarqube
+
+sudo systemctl start sonarqube
+
+
+Check:
+sudo systemctl status sonarqube
+
+
+9. Configure AWS Security Group
+Allow inbound traffic:
+Type	Port	Source
+Custom TCP	9000	Your IP address
+
+Avoid exposing SonarQube publicly to everyone in production.
+10. Access SonarQube
+Open your browser:
+http://YOUR-EC2-PUBLIC-IP:9000
+
+
+Default credentials:
+Username: admin
+Password: admin
+
+
+SonarQube will ask you to change the default password.
+Installation complete
+11. Useful troubleshooting commands
+Purpose	Command
+Check service	sudo systemctl status sonarqube
+Start	sudo systemctl start sonarqube
+Stop	sudo systemctl stop sonarqube
+Restart	sudo systemctl restart sonarqube
+View logs	sudo tail -f /opt/sonarqube/logs/sonar.log
+Check port	sudo ss -tulpn \| grep 9000
+Check memory	free -h
+
+Official documentation: SonarQube ZIP installation.

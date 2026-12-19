@@ -3,8 +3,8 @@ telnet -- used to check connection establishing between host and port.
 netstat -- used to check actively listening ports.
 curl -- used to send request to server.
 
-telnet -- nc -zv google.com 443
-netstat-- ss -tulnp | grep 8080
+telnet -- nc -zv google.com 443 telnet google.com 443
+netstat-- ss -tulnp | grep 8080 -- netstat -tulnp | grep 8080
 Test application -- curl -I localhost:8080 || curl -I http://<EC2-PUBLIC-IP>:8080
 
 TCP -- is reliable connection oriented,Three-way handshake
@@ -16,3 +16,16 @@ Why choose UDP over TCP?
 3. Less overhead: UDP has a smaller header (8 bytes), compared with TCP (minimum 20 bytes).
 4. No retransmission delay: Lost packets are not automatically retransmitted.
 5. Suitable for real-time applications: Useful when receiving the latest data matters more than recovering old data.
+
+200 -ok, 201-created, 204-- no content
+400 - bad request,401-unauthorised,403- forbidden,404- not found.
+500 - internal server error,502-- bad gateway,503- service unavailable,504-- gateway timeout.
+
+If an interviewer asks, "How do you troubleshoot HTTP 400, 401, 403 and 404 errors?"
+
+You can answer:
+
+"I first identify the affected API and reproduce the issue using curl or Postman. I check request headers, payload, authentication and URL. Then I investigate load balancer, ingress and application logs to identify the layer generating the response. Based on the status code, I check request validation for 400, authentication for 401, access permissions for 403 and endpoint or resource configuration for 404. After identifying the root cause, I implement the fix, retest and monitor the application."
+
+
+HTTP -80 ,HTTPS --443,SSH--22,Grafana -- 3000,prometheus -- 9090,jenkins --8080,tomcat--8080,nginx --80/443.

@@ -1,0 +1,28 @@
+git clone
+git status
+git branch
+git switch
+git switch -c
+git fetch
+git pull
+git add
+git commit
+git push
+git merge
+git rebase
+git stash
+git stash pop
+git log
+git diff
+git revert
+git cherry-pick
+git reflog
+git tag
+
+1. Remove the existing remote
+git remote remove origin
+
+
+2. Add your new GitHub repository
+First, create a new empty repository on GitHub and copy its HTTPS URL.
+git remote add origin https://github.com/YOUR-USERNAME/NEW-REPO.git

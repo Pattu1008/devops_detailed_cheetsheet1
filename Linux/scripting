@@ -1,0 +1,101 @@
+#1).cpu greater than 80.
+
+#! /bin/bash
+threshold =80
+for cpu in $(ps aux | awk 'NR>1 {print$3}'| sed 's/%//');do
+if ["$cpu" -gt "$threshold"];then
+echo "cpu is more"
+else
+echo "cpu is less"
+fi
+done
+
+
+#2).find error from logfile
+#! /bin/bash
+
+log_file = "/log"
+
+errors= $(grep -i "error" "$log_file")
+
+echo "$errors"
+
+
+
+
+#3).find files greater than 500 mb
+
+path = "/log"
+
+files= $(find "$path" -type f -size +500M)
+
+echo "$files"
+echo "Files are $files"
+
+
+#4).NGINX process is running.
+#! /bin/bash
+process = "nginx"
+if pgrep "$process" >/dev/null;then
+echo "process is running"
+else
+echo "process is not running"
+
+fi
+
+#5).Check whether a service is running
+#!/bin/bash
+
+service="nginx"
+
+if systemctl is-active --quiet "$service"; then
+    echo "$service is running"
+else
+    echo "$service is not running"
+fi
+
+services="nginx docker ssh jenkins"
+
+for service in $services; do
+    if systemctl is-active --quiet "$service"; then
+        echo "$service service is running"
+    else
+        echo "$service service is not running"
+    fi
+done
+
+
+#!/bin/bash
+
+
+#6).#!/bin/bash
+
+while read -r service; do
+    if systemctl is-active --quiet "$service"; then
+        echo "$service: RUNNING"
+    else
+        echo "$service: NOT RUNNING"
+    fi
+done < services.txt
+
+
+#7).Delete old log files
+#!/bin/bash
+
+path="/var/log/myapp"
+
+find "$path" -type f -name "*.log" -mtime +7 -exec rm -rf
+
+
+#8).Create a backup of a directory
+#!/bin/bash
+
+source="/var/www"
+destination="/backup"
+
+mkdir -p "$destination"
+
+tar -czf "$destination/backup.tar.gz" "$source"
+
+echo "Backup completed"
+
