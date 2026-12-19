@@ -1,0 +1,23 @@
+No.	Linux location	                     Purpose
+1	/etc/	                             Configuration files
+2	/var/log/	                         System and application logs
+3	/var/lib/	                         Application data
+4	/tmp/	                             Temporary files
+5	/opt/	                             Third-party software
+6	/home/	                             User home directories
+7	/root/	                             Root user's home
+8	/etc/hosts	                         Hostname-to-IP mapping
+9	/etc/fstab	                         Filesystem mount configuration
+10	/etc/passwd	                         User account information
+11	/etc/shadow	                         Password hashes
+12	/etc/ssh/sshd_config	             SSH server configuration
+13	/etc/resolv.conf	                 DNS configuration
+14	/var/lib/docker/	                 Docker images, containers and volumes (default)
+15	/etc/systemd/system/	             Custom systemd service files
+
+Bonus: 5 commands to use with these locations
+df -h                         # Disk usage
+du -sh /var/log               # Log directory size
+tail -f /var/log/syslog       # Live logs (Ubuntu)
+cat /etc/hosts                # Check hostname mapping
+systemctl status docker       # Check Docker service
