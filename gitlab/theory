@@ -1,0 +1,217 @@
+-----------------------------
+1. What is GitLab?
+GitLab is a DevOps platform used for managing the complete software development lifecycle, including:
+- Source Code Management (SCM)
+- Version Control using Git
+- Collaboration and code reviews
+- Continuous Integration (CI)
+- Continuous Delivery/Deployment (CD)
+- Security scanning
+- Container registry
+- Infrastructure automation
+Interview answer:
+
+GitLab is a DevOps platform that provides source code management and built-in CI/CD capabilities. We use GitLab to manage repositories, create branches, perform merge requests, review code and automate build, testing and deployment through GitLab CI/CD pipelines.
+2. GitLab Architecture
+GitLab architecture consists of these important components:
+Component	Purpose
+GitLab Server	Hosts repositories and manages projects
+GitLab Runner	Executes pipeline jobs
+GitLab CI/CD	Automates build, test and deployment
+GitLab Registry	Stores Docker images
+GitLab Repository	Stores source code
+GitLab Webhooks	Triggers external integrations
+GitLab API	Enables automation and integrations
+
+3. What is GitLab Runner?
+GitLab Runner is an agent/application that executes CI/CD jobs defined in .gitlab-ci.yml.
+
+For example:
+
+When a developer pushes code to GitLab:
+1. GitLab detects the push.
+2. Pipeline gets triggered.
+3. GitLab assigns the job to an available runner.
+4. Runner downloads the source code.
+5. Executes the defined commands.
+6. Sends job status and logs back to GitLab.
+Types of GitLab Runners:
+- Shared runners – Available across multiple projects, depending on configuration.
+- Group runners – Available to projects within a GitLab group.
+- Project runners – Assigned to specific projects.
+4. GitLab Runner Executors
+Executors define the environment in which jobs execute.
+Executor	Description
+Shell	Executes jobs directly on the runner machine
+Docker	Executes jobs inside Docker containers
+Kubernetes	Executes jobs inside Kubernetes pods
+SSH	Executes jobs on a remote machine
+Docker Autoscaler	Dynamically provisions Docker execution capacity
+
+Interview question: Which executor do you prefer?
+
+Answer:
+
+I prefer Docker executor because it provides an isolated and consistent environment for pipeline execution. We can define specific build images with the required tools and dependencies.
+5. What is .gitlab-ci.yml?
+It is the main configuration file used to define GitLab CI/CD pipelines.
+
+It is generally maintained in the root directory of the repository.
+
+Example:
+stages:
+  - build
+  - test
+  - deploy
+
+build_job:
+  stage: build
+  script:
+    - echo "Building application"
+
+test_job:
+  stage: test
+  script:
+    - echo "Running tests"
+
+deploy_job:
+  stage: deploy
+  script:
+    - echo "Deploying application"
+
+
+Important keywords in GitLab YAML
+Keyword	                  Purpose
+stages	                  Defines pipeline stages
+stage	                     Assigns a job to a stage
+script	                  Commands executed by job
+before_script	           Commands executed before script
+after_script	                  Commands executed after script
+image	                   Docker image used by job
+services	               Additional service containers
+variables	               Defines environment variables
+artifacts	               Stores job output
+cache	                   Reuses dependencies between jobs
+rules	                   Controls when jobs run
+needs	                   Defines job dependencies
+tags	                   Selects matching runners
+include	                   Imports other YAML configurations
+extends	                   Reuses job configuration
+environment	               Defines deployment environment
+
+6. GitLab Pipeline Types
+There are different ways to organize pipelines:
+1. Basic pipelines – Jobs execute according to stages.
+2. Directed Acyclic Graph (DAG) pipelines – Jobs execute based on dependencies using needs.
+3. Parent-child pipelines – A parent pipeline triggers child pipelines.
+4. Multi-project pipelines – One project triggers a pipeline in another project.
+5. Merge request pipelines – Pipelines execute for merge request changes.
+What is DAG?
+DAG stands for Directed Acyclic Graph.
+
+It allows jobs to execute based on dependencies instead of waiting for all jobs in the previous stage.
+
+Example:
+stages:
+  - build
+  - test
+  - deploy
+
+build:
+  stage: build
+  script:
+    - echo "Build"
+
+test:
+  stage: test
+  needs:
+    - build
+  script:
+    - echo "Test"
+
+deploy:
+  stage: deploy
+  needs:
+    - test
+  script:
+    - echo "Deploy"
+
+
+7. What are GitLab Variables?
+Variables are used to store configuration values and sensitive information required by pipelines.
+
+Types:
+- Predefined variables – Provided automatically by GitLab.
+- Custom variables – Created by developers.
+- Project variables – Defined at project level.
+- Group variables – Shared across projects in a group.
+- Instance variables – Configured at instance level.
+Examples:
+variables:
+  AWS_REGION: "ap-south-1"
+  DOCKER_IMAGE: "product-service"
+
+
+For passwords, tokens and credentials, use GitLab CI/CD variables with appropriate masking and protection settings.
+
+Never hardcode credentials inside .gitlab-ci.yml.
+8. What are Artifacts and Cache?
+This is a very common interview question.
+Artifacts	Cache
+Stores job outputs	Stores reusable dependencies
+Used to pass outputs between jobs	Used to speed up subsequent jobs
+Can be downloaded	Can be reused across jobs and pipelines
+Example: JAR file	Example: Maven .m2 directory
+
+Example:
+build:
+  stage: build
+  script:
+    - mvn clean package
+  artifacts:
+    paths:
+      - target/*.jar
+
+
+9. GitLab Branching Strategy
+A common branching strategy:
+Feature Branch
+
+Developer works on new features
+
+Merge Request + Code Review
+
+Integration Branch
+
+Integration testing and validation
+
+Merge Request + Approval
+
+Main Branch
+
+Production-ready code
+
+
+Typical process:
+1. Developer creates a feature branch.
+2. Developer commits and pushes code.
+3. Creates a Merge Request.
+4. Pipeline runs automatically.
+5. Reviewers approve the changes.
+6. Code merges into integration.
+7. Integration testing takes place.
+8. Changes are merged into main.
+9. Production deployment pipeline runs.
+10. GitLab CI/CD vs Jenkins
+Feature	GitLab CI/CD	Jenkins
+Configuration	YAML	Jenkinsfile
+Integration	Built into GitLab	Requires integrations/plugins
+Agent	GitLab Runner	Jenkins Agent
+Pipeline	.gitlab-ci.yml	Jenkinsfile
+Plugins	Integrations and components	Extensive plugin ecosystem
+Source control	Native GitLab integration	External SCM integration
+Container registry	Built-in option	External registry integration
+
+Interview answer:
+
+GitLab CI/CD is integrated into the GitLab platform, so repository management and pipeline configuration are available in one place. Jenkins is a separate automation server with a large plugin ecosystem. Both can automate build, testing and deployment.

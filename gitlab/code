@@ -1,0 +1,26 @@
+stages:
+  - build
+  - test
+
+before_script:
+  - echo "Preparing pipeline environment"
+
+build_job:
+  stage: build
+  image: alpine:latest
+  script:
+    - echo "Building application"
+    - echo "Build completed"
+
+  after_script:
+    - echo "Build job completed"
+
+test_job:
+  stage: test
+  image: alpine:latest
+  script:
+    - echo "Running unit tests"
+    - echo "Tests passed"
+
+  after_script:
+    - echo "Test job completed"
